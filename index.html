@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make a Website with Claude Code (No Experience Needed)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #F9F7F4;
+      --surface: #F0EDE8;
+      --border: #E0DBD4;
+      --text: #1A1A18;
+      --muted: #6B6660;
+      --accent: #2D5BE3;
+      --accent-light: #EEF2FD;
+      --code-bg: #ECEAE6;
+      --terminal-bg: #1E1E1C;
+      --terminal-text: #D4D0C8;
+      --tip-bg: #FFF8EC;
+      --tip-border: #F0C060;
+      --warn-bg: #FFF0EE;
+      --warn-border: #E89090;
+      --step-num: #D6D0C8;
+    }
+
+    html {
+      font-size: 17px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      line-height: 1.65;
+      padding: 0 1.25rem;
+    }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 4rem 0 6rem;
+    }
+
+    /* Header */
+    .site-header {
+      margin-bottom: 3.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-header .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .site-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+    }
+
+    .site-header .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Steps */
+    .step {
+      margin-bottom: 4rem;
+      padding-top: 0.5rem;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-num {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--step-num);
+      line-height: 1;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .step-body {
+      line-height: 1.7;
+    }
+
+    .step-body p {
+      margin-bottom: 0.9rem;
+    }
+
+    .step-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Divider between steps */
+    .step + .step {
+      border-top: 1px solid var(--border);
+      padding-top: 3rem;
+    }
+
+    /* Inline code */
+    code {
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Menlo", monospace;
+      font-size: 0.875em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      color: var(--text);
+    }
+
+    /* Code block */
+    .code-block {
+      position: relative;
+      margin: 1.25rem 0;
+    }
+
+    .code-block pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Menlo", monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .copy-btn.copied {
+      color: #2A8A4A;
+      border-color: #9DD4B0;
+      background: #EDF7F1;
+    }
+
+    /* Terminal block */
+    .terminal-block {
+      position: relative;
+      margin: 1.25rem 0;
+    }
+
+    .terminal-block pre {
+      background: var(--terminal-bg);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Menlo", monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: var(--terminal-text);
+    }
+
+    .terminal-block .prompt {
+      color: #7EC98A;
+      user-select: none;
+    }
+
+    .terminal-block .cmd {
+      color: #E8E4DC;
+    }
+
+    .terminal-block .output {
+      color: #9E9A92;
+    }
+
+    .terminal-block .copy-btn {
+      background: #2E2E2C;
+      border-color: #444440;
+      color: #9E9A92;
+    }
+
+    .terminal-block .copy-btn:hover {
+      background: #3A3A38;
+      color: var(--terminal-text);
+    }
+
+    /* Tip callout */
+    .tip {
+      background: var(--tip-bg);
+      border-left: 3px solid var(--tip-border);
+      border-radius: 0 6px 6px 0;
+      padding: 0.85rem 1.1rem;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+
+    .tip strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #A07820;
+    }
+
+    /* Heads up callout */
+    .headsup {
+      background: var(--warn-bg);
+      border-left: 3px solid var(--warn-border);
+      border-radius: 0 6px 6px 0;
+      padding: 0.85rem 1.1rem;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+    }
+
+    .headsup strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #B04040;
+    }
+
+    /* Example prompt block */
+    .prompt-example {
+      background: var(--accent-light);
+      border: 1px solid #C8D8F8;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+      font-style: italic;
+      color: #1A2E6A;
+    }
+
+    .prompt-example::before {
+      content: "You type:";
+      display: block;
+      font-style: normal;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    /* File list */
+    .file-list {
+      margin: 1rem 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .file-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .file-list li:last-child {
+      border-bottom: none;
+    }
+
+    .file-list .filename {
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Menlo", monospace;
+      font-size: 0.83rem;
+      background: var(--code-bg);
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .file-list .file-desc {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Hosting options */
+    .hosting-options {
+      margin: 1.25rem 0;
+    }
+
+    .hosting-option {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.65rem;
+      background: white;
+    }
+
+    .hosting-option .option-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .hosting-option .option-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.1em 0.5em;
+      border-radius: 3px;
+      margin-left: 0.5rem;
+      background: #E8F5EE;
+      color: #2A7A48;
+    }
+
+    .hosting-option .option-tag.medium {
+      background: #EEF2FD;
+      color: #2040A0;
+    }
+
+    .hosting-option .option-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Celebration */
+    .celebration {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem 1.5rem;
+      margin-top: 1.25rem;
+      text-align: center;
+    }
+
+    .celebration .big-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+      line-height: 1.2;
+    }
+
+    .celebration p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      html {
+        font-size: 16px;
+      }
+
+      .site-header h1 {
+        font-size: 1.6rem;
+      }
+
+      .step-num {
+        font-size: 2.2rem;
+      }
+
+      .step-title {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="site-header">
+      <p class="eyebrow">A guide for complete beginners</p>
+      <h1>Make a website with Claude Code. No experience needed.</h1>
+      <p class="subtitle">You'll have something live on the internet by the end of this. I promise it's less scary than it sounds.</p>
+    </header>
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">01</div>
+        <h2 class="step-title">What is Claude Code?</h2>
+      </div>
+      <div class="step-body">
+        <p>Claude Code is an AI that lives in your terminal and writes code for you. You tell it what you want in plain English. It writes the files. You end up with a real website.</p>
+        <p>Think of it like texting a friend who happens to be a developer. Except the friend never gets annoyed at you for asking dumb questions.</p>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">02</div>
+        <h2 class="step-title">What you'll need</h2>
+      </div>
+      <div class="step-body">
+        <p>A computer. That's most of it.</p>
+        <p>Works on Mac, Windows, and Linux. You'll also need a Claude account, which requires a credit card. The Claude Pro plan ($20/month) gives you access to Claude Code. There's also a pay-as-you-go API option if you want to keep costs low and don't mind a little more setup.</p>
+        <p>For most people starting out: just get Claude Pro. Easier.</p>
+        <div class="tip">
+          <strong>Tip</strong>
+          You'll need Node.js installed too. Don't panic. It's a free tool, takes 2 minutes. If you hit an error that mentions "node" or "npm," that's the fix.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">03</div>
+        <h2 class="step-title">Install it</h2>
+      </div>
+      <div class="step-body">
+        <p>First, open your terminal. Yes, that scary black window.</p>
+        <p>On a Mac: press <code>Cmd + Space</code>, type <code>Terminal</code>, hit enter. On Windows: search for "Command Prompt" or "PowerShell" in the start menu. Linux: you already know.</p>
+        <p>Now paste this in and hit enter:</p>
+
+        <div class="terminal-block">
+          <pre><span class="prompt">$ </span><span class="cmd">npm install -g @anthropic-ai/claude-code</span></pre>
+          <button class="copy-btn" data-copy="npm install -g @anthropic-ai/claude-code">Copy</button>
+        </div>
+
+        <p>You'll see a bunch of text scroll by. That's normal. It's just installing things. When it stops and shows your prompt again, it worked.</p>
+        <p>Now check it installed correctly:</p>
+
+        <div class="terminal-block">
+          <pre><span class="prompt">$ </span><span class="cmd">claude --version</span>
+<span class="output">1.x.x</span></pre>
+          <button class="copy-btn" data-copy="claude --version">Copy</button>
+        </div>
+
+        <p>If you see a version number, you're good. If you get "command not found," try closing the terminal and opening a new one.</p>
+
+        <div class="headsup">
+          <strong>Heads up</strong>
+          The first time you run Claude Code, it'll ask you to log in with your Anthropic account. Follow the prompts, it opens a browser window. Should take about 30 seconds.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">04</div>
+        <h2 class="step-title">Your first conversation</h2>
+      </div>
+      <div class="step-body">
+        <p>Pick a folder on your computer where you want your website to live. Or create a new one. Doesn't matter where.</p>
+        <p>Then navigate there in the terminal. If you made a folder called "my-website" on your Desktop:</p>
+
+        <div class="terminal-block">
+          <pre><span class="prompt">$ </span><span class="cmd">cd ~/Desktop/my-website</span></pre>
+          <button class="copy-btn" data-copy="cd ~/Desktop/my-website">Copy</button>
+        </div>
+
+        <p>Now start Claude Code:</p>
+
+        <div class="terminal-block">
+          <pre><span class="prompt">$ </span><span class="cmd">claude</span></pre>
+          <button class="copy-btn" data-copy="claude">Copy</button>
+        </div>
+
+        <p>A little prompt appears. Claude is waiting. Now just tell it what you want.</p>
+
+        <div class="prompt-example">Make me a personal website with my name, a short bio, and links to my social media. Keep it simple and clean. My name is Alex, I'm a photographer in Chicago, and here are my links: Instagram at @alexphoto, Twitter at @alexphoto.</div>
+
+        <p>Hit enter. Watch it work.</p>
+
+        <div class="tip">
+          <strong>Tip</strong>
+          The more specific you are, the better. "Make a website" is fine. "Make a personal website with a dark background, my name in big letters at the top, three sections (About, Work, Contact), and a footer" is better. Treat it like giving directions to a human.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">05</div>
+        <h2 class="step-title">What just happened</h2>
+      </div>
+      <div class="step-body">
+        <p>Claude made files. Real files. In your folder.</p>
+        <p>Open the folder in Finder or File Explorer. You'll probably see something like this:</p>
+
+        <ul class="file-list">
+          <li>
+            <span class="filename">index.html</span>
+            <span class="file-desc">Your website. This is the main file. Every website has one.</span>
+          </li>
+          <li>
+            <span class="filename">style.css</span>
+            <span class="file-desc">The styling. Colors, fonts, layout. All of it lives here.</span>
+          </li>
+          <li>
+            <span class="filename">script.js</span>
+            <span class="file-desc">Any interactive stuff (not always created, depends on what you asked for).</span>
+          </li>
+        </ul>
+
+        <p>To see your website, open <code>index.html</code> in a browser. Right-click the file, pick "Open with," choose Chrome or Safari or Firefox.</p>
+        <p>There it is. Your website. Running on your computer.</p>
+
+        <div class="tip">
+          <strong>Tip</strong>
+          Right now it only works on your computer. Nobody else can see it yet. That comes in Step 7.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">06</div>
+        <h2 class="step-title">Make it yours</h2>
+      </div>
+      <div class="step-body">
+        <p>Here's the part that's actually fun. Iteration is the whole game.</p>
+        <p>Go back to your terminal. Claude is still running (or start it again with <code>claude</code>). Just keep talking to it.</p>
+
+        <div class="prompt-example">Make the background dark navy. Change the font to something more modern. And add a line that says "Available for freelance work."</div>
+
+        <div class="prompt-example">The bio section feels too crowded. Give it more breathing room. And make my name bigger.</div>
+
+        <div class="prompt-example">Add a section for my favorite photos. I don't have real images yet, so use placeholder images for now. Three across in a row.</div>
+
+        <p>Each time you ask, Claude updates the files. Refresh the browser to see the changes. Keep going until it looks right.</p>
+        <p>You can ask for changes in plain English. "Too much whitespace." "Make it more minimal." "I want it to feel warmer." Claude will interpret and adjust.</p>
+
+        <div class="headsup">
+          <strong>Heads up</strong>
+          If Claude does something you didn't want, just say "undo that last change" or describe what you want instead. It won't take it personally.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">07</div>
+        <h2 class="step-title">Put it on the internet</h2>
+      </div>
+      <div class="step-body">
+        <p>Your site works locally. Now let's make it real.</p>
+        <p>Three options, roughly in order of "easiest for a beginner":</p>
+
+        <div class="hosting-options">
+          <div class="hosting-option">
+            <div class="option-name">Netlify Drop <span class="option-tag">Easiest</span></div>
+            <div class="option-desc">Go to <strong>netlify.com/drop</strong>. Drag your project folder right onto the page. Done. You get a real URL in about 10 seconds. Free tier is generous. This is the one I'd recommend to start.</div>
+          </div>
+          <div class="hosting-option">
+            <div class="option-name">Cloudflare Pages <span class="option-tag medium">Easy</span></div>
+            <div class="option-desc">Similar drag-and-drop experience. Also free. Slightly more features if you eventually want a custom domain. Go to pages.cloudflare.com.</div>
+          </div>
+          <div class="hosting-option">
+            <div class="option-name">GitHub Pages</div>
+            <div class="option-desc">Free, but requires a GitHub account and a little more setup. Good long-term option if you think you'll keep building. Skip it for now if this is your first time.</div>
+          </div>
+        </div>
+
+        <p>Once it's live, you'll get a URL like <code>your-site-name.netlify.app</code>. Share it. It's real.</p>
+
+        <div class="tip">
+          <strong>Tip</strong>
+          Want a real domain like yourname.com? You can buy one from Namecheap or Google Domains for $10-15/year, then point it at Netlify. Claude can walk you through that too, just ask.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 8 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">08</div>
+        <h2 class="step-title">You just made a website</h2>
+      </div>
+      <div class="step-body">
+        <p>Seriously. Go look at it. That's a real website you made.</p>
+
+        <div class="celebration">
+          <div class="big-text">You're a web developer now. Kind of.</div>
+          <p>The "kind of" is not shade. Plenty of people call themselves web developers and can't ship something in an afternoon. You just did.</p>
+        </div>
+
+        <p style="margin-top: 1.25rem;">From here, the path is just more of the same. Tell Claude what you want. Look at the result. Adjust. Repeat. There's no point where you suddenly need to understand every line of code it wrote. You can stay at this level forever and still build genuinely good things.</p>
+        <p>But if you get curious, the code is right there. Claude will explain any line of it if you ask. "What does this part do?" is a completely valid question to ask at any time.</p>
+        <p>That's it. That's the whole thing. Good luck.</p>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <p>Built with Claude Code. Questions? Just ask Claude.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var text = btn.getAttribute('data-copy');
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1800);
+        }).catch(function() {
+          // Fallback for older browsers
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1800);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
